@@ -1,0 +1,19 @@
+{
+  "name": "omkar-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace backend",
+    "dev:frontend": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace backend && npm run build --workspace frontend",
+    "start:backend": "npm run start --workspace backend"
+  },
+  "dependencies": {
+    "openai": "^7.77.0"
+  }
+}

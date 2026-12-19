@@ -1,0 +1,406 @@
+@import "highlight.js/styles/github-dark.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  @apply bg-white text-slate-900 antialiased dark:bg-[#212121] dark:text-slate-100;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  @apply outline-none ring-2 ring-slate-400 ring-offset-2 ring-offset-white dark:ring-slate-500 dark:ring-offset-[#212121];
+}
+
+.app-shell {
+  @apply flex h-full min-h-[480px] overflow-hidden bg-white dark:bg-[#212121];
+}
+
+.sidebar-panel {
+  @apply shrink-0 border-r border-slate-200/80 bg-[#f7f7f8] text-slate-700 dark:border-slate-700/80 dark:bg-[#171717] dark:text-slate-200;
+}
+
+.icon-button {
+  @apply grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700/70 dark:hover:text-white;
+}
+
+.new-chat-button {
+  @apply flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-[13px] font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-[#242424] dark:text-slate-100 dark:hover:bg-[#2d2d2d];
+}
+
+.translator-nav {
+  @apply mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700/70 dark:hover:text-white;
+}
+
+.translator-nav-active {
+  @apply bg-slate-200/70 text-slate-900 dark:bg-slate-700/80 dark:text-white;
+}
+
+.history-row {
+  @apply relative flex min-h-10 items-center gap-1 rounded-lg px-2 py-1 text-slate-600 transition hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-700/60;
+}
+
+.history-row-active {
+  @apply bg-slate-200/70 text-slate-900 dark:bg-slate-700/80 dark:text-white;
+}
+
+.history-delete {
+  @apply grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-400 opacity-0 transition hover:bg-slate-300/70 hover:text-rose-600 group-hover:opacity-100 focus:opacity-100 dark:hover:bg-slate-600 dark:hover:text-rose-300;
+}
+
+.history-delete-collapsed {
+  @apply absolute right-0 top-1/2 z-10 -translate-y-1/2 bg-[#f7f7f8] dark:bg-[#171717];
+}
+
+.profile-row {
+  @apply flex w-full items-center gap-3 rounded-xl px-2 py-2 text-slate-700 transition hover:bg-slate-200/70 dark:text-slate-200 dark:hover:bg-slate-700/70;
+}
+
+.chat-main {
+  @apply relative flex min-w-0 flex-1 flex-col bg-white dark:bg-[#212121];
+}
+
+.mobile-header {
+  @apply z-10 flex h-14 shrink-0 items-center justify-between border-b border-slate-100 bg-white/95 px-3 backdrop-blur dark:border-slate-800 dark:bg-[#212121]/95;
+}
+
+.chat-scroll-area {
+  @apply min-h-0 flex-1 overflow-y-auto;
+}
+
+.welcome-screen {
+  @apply mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-5 pb-12 pt-10 text-center;
+}
+
+.welcome-mark {
+  @apply mb-6 grid h-14 w-14 place-items-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm dark:border-slate-700 dark:bg-[#2a2a2a] dark:text-slate-200;
+}
+
+.welcome-screen h1 {
+  @apply text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white;
+}
+
+.welcome-screen > p {
+  @apply mt-3 text-sm text-slate-500 sm:text-base dark:text-slate-400;
+}
+
+.suggestion-grid {
+  @apply mt-10 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2;
+}
+
+.suggestion-card {
+  @apply flex min-h-[58px] items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left text-sm text-slate-600 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#262626] dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-[#2d2d2d];
+}
+
+.suggestion-card svg {
+  @apply shrink-0 text-slate-400;
+}
+
+.conversation-thread {
+  @apply mx-auto flex w-full max-w-3xl flex-col gap-7 px-4 pb-8 pt-8 sm:px-6 sm:pt-10;
+}
+
+.message-row {
+  @apply flex w-full items-start gap-3 sm:gap-4;
+}
+
+.message-row-user {
+  @apply justify-end;
+}
+
+.assistant-avatar,
+.user-avatar {
+  @apply h-8 w-8 shrink-0 overflow-hidden rounded-full;
+}
+
+.assistant-avatar {
+  @apply border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-800;
+}
+
+.user-avatar {
+  @apply grid place-items-center bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-200;
+}
+
+.message-column {
+  @apply min-w-0 max-w-[calc(100%-3rem)] flex-1 sm:max-w-[88%];
+}
+
+.message-column-user {
+  @apply flex-none;
+}
+
+.message-meta {
+  @apply mb-2 flex items-center gap-2 text-xs;
+}
+
+.message-content {
+  @apply text-[15px] leading-7 text-slate-700 dark:text-slate-200;
+}
+
+.user-bubble {
+  @apply rounded-3xl bg-[#f4f4f4] px-4 py-3 text-slate-800 dark:bg-[#2f2f2f] dark:text-slate-100;
+}
+
+.assistant-copy > :first-child {
+  @apply mt-0;
+}
+
+.assistant-copy > :last-child {
+  @apply mb-0;
+}
+
+.assistant-copy p {
+  @apply my-3;
+}
+
+.assistant-copy h1,
+.assistant-copy h2,
+.assistant-copy h3 {
+  @apply mb-3 mt-6 font-semibold leading-snug text-slate-900 dark:text-slate-100;
+}
+
+.assistant-copy h1 {
+  @apply text-xl;
+}
+
+.assistant-copy h2 {
+  @apply text-lg;
+}
+
+.assistant-copy h3 {
+  @apply text-base;
+}
+
+.assistant-copy ul {
+  @apply my-3 list-disc space-y-1 pl-6;
+}
+
+.assistant-copy ol {
+  @apply my-3 list-decimal space-y-1 pl-6;
+}
+
+.assistant-copy li > p {
+  @apply my-1;
+}
+
+.assistant-copy blockquote {
+  @apply my-4 border-l-2 border-slate-300 pl-4 text-slate-500 dark:border-slate-600 dark:text-slate-400;
+}
+
+.assistant-copy :not(pre) > code {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.88em] text-slate-800 dark:bg-slate-800 dark:text-slate-100;
+}
+
+.assistant-copy pre {
+  @apply my-4 max-w-full overflow-x-auto rounded-xl bg-[#0d1117] p-4 text-[13px] leading-6;
+}
+
+.assistant-copy pre code {
+  @apply bg-transparent p-0 font-mono text-slate-100;
+}
+
+.assistant-copy table {
+  @apply my-4 block max-w-full overflow-x-auto border-collapse text-sm;
+}
+
+.assistant-copy th,
+.assistant-copy td {
+  @apply border border-slate-200 px-3 py-2 dark:border-slate-700;
+}
+
+.message-actions {
+  @apply mt-2 flex min-h-7 items-center gap-1;
+}
+
+.message-action {
+  @apply inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200;
+}
+
+.typing-indicator {
+  @apply flex items-center gap-3;
+}
+
+.typing-dots {
+  @apply flex items-center gap-1;
+}
+
+.typing-dots i {
+  @apply h-1.5 w-1.5 animate-pulse rounded-full bg-slate-400;
+}
+
+.typing-dots i:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.typing-dots i:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.composer-area {
+  @apply shrink-0 px-4 pb-3 pt-2 sm:px-6;
+}
+
+.composer-shell {
+  @apply mx-auto w-full max-w-3xl rounded-[26px] border border-slate-200 bg-white p-2 shadow-[0_8px_32px_-18px_rgba(15,23,42,0.28)] transition focus-within:border-slate-300 dark:border-slate-700 dark:bg-[#2f2f2f] dark:shadow-none dark:focus-within:border-slate-600;
+}
+
+.composer-textarea {
+  @apply block max-h-[200px] min-h-11 w-full resize-none border-0 bg-transparent px-3 py-2.5 text-[15px] leading-6 text-slate-800 placeholder:text-slate-400 focus:ring-0 dark:text-slate-100 dark:placeholder:text-slate-500;
+}
+
+.send-button {
+  @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-900 text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 dark:disabled:bg-slate-700 dark:disabled:text-slate-500;
+}
+
+.composer-disclaimer {
+  @apply mx-auto mt-2 max-w-3xl text-center text-[10px] text-slate-400;
+}
+
+.error-banner {
+  @apply flex items-start justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200;
+}
+
+.error-banner button {
+  @apply shrink-0 text-xs font-medium underline underline-offset-2;
+}
+
+.storage-warning {
+  @apply text-center text-xs text-amber-700 dark:text-amber-300;
+}
+
+.translator-page {
+  @apply mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14;
+}
+
+.translator-heading {
+  @apply mx-auto max-w-2xl text-center;
+}
+
+.translator-heading-icon {
+  @apply mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-[#2a2a2a] dark:text-slate-200;
+}
+
+.eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.14em] text-slate-400;
+}
+
+.translator-heading h1 {
+  @apply mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white;
+}
+
+.translator-subtitle {
+  @apply mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base dark:text-slate-400;
+}
+
+.translator-form {
+  @apply mx-auto mt-9 max-w-5xl;
+}
+
+.translation-panels {
+  @apply grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-4;
+}
+
+.translation-panel {
+  @apply relative flex min-h-[310px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-[#272727];
+}
+
+.translation-panel-header {
+  @apply flex h-12 shrink-0 items-center justify-between border-b border-slate-100 px-4 dark:border-slate-700;
+}
+
+.language-label {
+  @apply inline-flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100;
+}
+
+.language-dot {
+  @apply h-2 w-2 rounded-full;
+}
+
+.language-dot-en {
+  @apply bg-slate-400;
+}
+
+.language-dot-mr {
+  @apply bg-indigo-500;
+}
+
+.language-code {
+  @apply text-xs font-medium text-slate-400;
+}
+
+.translation-input {
+  @apply min-h-[210px] flex-1 resize-y border-0 bg-transparent px-4 py-4 text-[15px] leading-7 text-slate-800 placeholder:text-slate-400 focus:ring-0 dark:text-slate-100 dark:placeholder:text-slate-500;
+}
+
+.character-count {
+  @apply self-end px-4 pb-3 text-[11px] text-slate-400;
+}
+
+.translation-direction {
+  @apply mx-auto grid h-9 w-9 place-items-center self-center rounded-full border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-[#2a2a2a] dark:text-slate-300;
+}
+
+.translation-output {
+  @apply min-h-[258px] flex-1 whitespace-pre-wrap px-4 py-4 text-[15px] leading-7 text-slate-800 dark:text-slate-100;
+}
+
+.translation-placeholder {
+  @apply text-slate-400 dark:text-slate-500;
+}
+
+.translation-loading {
+  @apply flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400;
+}
+
+.translation-copy-button {
+  @apply absolute bottom-3 right-3 inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-slate-600 dark:bg-[#303030] dark:text-slate-300 dark:hover:bg-[#383838];
+}
+
+.translator-error {
+  @apply mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200;
+}
+
+.translator-actions {
+  @apply mt-5 flex flex-wrap items-center gap-3;
+}
+
+.translate-button {
+  @apply inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 dark:disabled:bg-slate-700 dark:disabled:text-slate-500;
+}
+
+.clear-button {
+  @apply inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100;
+}
+
+.translator-note {
+  @apply mt-5 text-center text-xs text-slate-400;
+}
+
+.custom-scrollbar {
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: thin;
+}
+
+.dark .custom-scrollbar {
+  scrollbar-color: #475569 transparent;
+}
