@@ -25,11 +25,15 @@ function isComplaint(value: unknown): value is Complaint {
 export async function sendChatMessage(
   message: string,
   studentName: string,
+  token?: string,
+  postAnonymously = false,
 ): Promise<ChatApiResponse> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch("/api/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, studentName }),
+    headers,
+    body: JSON.stringify({ message, studentName, postAnonymously }),
   });
 
   const body: unknown = await response.json().catch(() => null);

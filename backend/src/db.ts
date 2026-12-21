@@ -34,10 +34,12 @@ export interface Complaint {
   status: ComplaintStatus;
   created_at: string | Date;
   updated_at: string | Date;
+  student_prn?: string | null;
 }
 
 export interface NewComplaint {
   studentName: string;
+  studentPrn?: string;
   location: string;
   originalMessage: string;
   summary: string;
@@ -71,7 +73,7 @@ export interface ComplaintRepository {
 
 let pool: Pool | undefined;
 
-function getPool(): Pool {
+export function getPool(): Pool {
   if (!pool) {
     pool = mysql.createPool({
       host: process.env.DB_HOST,
@@ -135,6 +137,28 @@ export async function initializeDatabase(): Promise<void> {
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     )
   `);
+
+  await getPool().execute(`
+    CREATE TABLE IF NOT EXISTS students (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      prn VARCHAR(40) NOT NULL UNIQUE,
+      full_name VARCHAR(120) NOT NULL,
+      department VARCHAR(100) NULL,
+      password_hash VARCHAR(255) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  const [columns] = await getPool().execute<RowDataPacket[]>(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'complaints' AND COLUMN_NAME = 'student_prn'`,
+    [databaseName],
+  );
+  if (columns.length === 0) {
+    await getPool().execute(
+      "ALTER TABLE complaints ADD COLUMN student_prn VARCHAR(40) NULL",
+    );
+  }
 }
 
 async function findComplaint(id: number): Promise<Complaint | null> {
@@ -152,8 +176,8 @@ export const complaintRepository: ComplaintRepository = {
       try {
         const [result] = await getPool().execute<ResultSetHeader>(
           `INSERT INTO complaints
-            (ticket_id, student_name, location, original_message, summary, department, priority)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            (ticket_id, student_name, location, original_message, summary, department, priority, student_prn)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             ticketId,
             input.studentName,
@@ -162,6 +186,7 @@ export const complaintRepository: ComplaintRepository = {
             input.summary,
             input.department,
             input.priority,
+            input.studentPrn ?? null,
           ],
         );
         const complaint = await findComplaint(result.insertId);

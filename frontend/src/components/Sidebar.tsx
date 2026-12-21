@@ -2,29 +2,32 @@ import {
   Bot,
   ChevronLeft,
   ChevronRight,
-  Languages,
   MessageSquarePlus,
   Moon,
   Sun,
   Trash2,
   X,
+  LogOut,
+  Search,
 } from "lucide-react";
-import type { Conversation } from "../types";
+import type { Conversation, StudentProfile } from "../types";
 
 interface SidebarProps {
   conversations: Conversation[];
   activeId: string | null;
-  activeView: "chat" | "translator";
+  activeView: "chat" | "tracking";
+  profile: StudentProfile;
   collapsed: boolean;
   mobileOpen: boolean;
   darkMode: boolean;
   onNewChat: () => void;
-  onOpenTranslator: () => void;
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
   onToggleCollapsed: () => void;
   onToggleMobile: () => void;
   onToggleTheme: () => void;
+  onSignOut: () => void;
+  onOpenTracking: () => void;
 }
 
 export function Sidebar({
@@ -35,12 +38,14 @@ export function Sidebar({
   mobileOpen,
   darkMode,
   onNewChat,
-  onOpenTranslator,
   onSelect,
   onDelete,
   onToggleCollapsed,
   onToggleMobile,
   onToggleTheme,
+  onSignOut,
+  onOpenTracking,
+  profile,
 }: SidebarProps) {
   return (
     <>
@@ -94,19 +99,19 @@ export function Sidebar({
             {!collapsed && <span>New chat</span>}
           </button>
           <button
-            className={`translator-nav ${activeView === "translator" ? "translator-nav-active" : ""} ${
+            className={`tracking-nav ${activeView === "tracking" ? "tracking-nav-active" : ""} ${
               collapsed ? "justify-center px-0" : ""
             }`}
             type="button"
-            title="English to Marathi translator"
-            aria-current={activeView === "translator" ? "page" : undefined}
+            title="Track complaint"
+            aria-current={activeView === "tracking" ? "page" : undefined}
             onClick={() => {
-              onOpenTranslator();
+              onOpenTracking();
               if (mobileOpen) onToggleMobile();
             }}
           >
-            <Languages size={18} />
-            {!collapsed && <span>English → Marathi</span>}
+            <Search size={18} />
+            {!collapsed && <span>Track Complaint</span>}
           </button>
         </div>
 
@@ -169,27 +174,28 @@ export function Sidebar({
         </nav>
 
         <div className="border-t border-slate-200/70 p-3 dark:border-slate-700/80">
-          <button
-            className={`profile-row ${collapsed ? "justify-center px-0" : ""}`}
-            type="button"
-            onClick={onToggleTheme}
-            title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-          >
+          <div className={`profile-row ${collapsed ? "justify-center px-0" : ""}`}>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-900 text-xs font-semibold text-white dark:bg-white dark:text-slate-900">
-              O
+              {profile.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
             </span>
             {!collapsed && (
               <>
                 <span className="min-w-0 flex-1 text-left">
-                  <span className="block truncate text-[13px] font-medium">Omkar</span>
-                  <span className="block text-[11px] text-slate-400">Personal workspace</span>
+                  <span className="block truncate text-[13px] font-medium">{profile.fullName}</span>
+                  <span className="block text-[11px] text-slate-400">{profile.prn}</span>
                 </span>
-                <span className="text-slate-500">{darkMode ? <Sun size={16} /> : <Moon size={16} />}</span>
+                <button className="icon-button h-8 w-8" type="button" onClick={onToggleTheme} title={darkMode ? "Switch to light mode" : "Switch to dark mode"} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}>
+                  {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+                </button>
+                <button className="sidebar-signout" type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out">
+                  <LogOut size={16} /><span>Sign out</span>
+                </button>
               </>
             )}
-            {collapsed && (darkMode ? <Sun className="sr-only" size={16} /> : <Moon className="sr-only" size={16} />)}
-          </button>
+            {collapsed && (
+              <button className="icon-button h-8 w-8" type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out"><LogOut size={16} /></button>
+            )}
+          </div>
         </div>
       </aside>
     </>

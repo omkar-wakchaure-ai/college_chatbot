@@ -3,14 +3,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChatComposer } from "./components/ChatComposer";
 import { ChatMessage } from "./components/ChatMessage";
 import { Sidebar } from "./components/Sidebar";
-import { TranslatorPage } from "./components/TranslatorPage";
 import { AdminDashboard } from "./components/AdminDashboard";
+import { AuthPage } from "./components/AuthPage";
+import { TrackComplaintPage } from "./components/TrackComplaintPage";
 import { sendChatMessage } from "./services/chat";
-import type { ChatMessage as ChatMessageType, Complaint, Conversation } from "./types";
+import { getMe, logout } from "./services/auth";
+import type { AuthSession, ChatMessage as ChatMessageType, Complaint, Conversation } from "./types";
 
 const conversationsStorageKey = "omkar-ai-conversations";
 const activeConversationStorageKey = "omkar-ai-active-conversation";
 const themeStorageKey = "omkar-ai-theme";
+const authStorageKey = "omkar-ai-auth";
 
 function isChatMessage(value: unknown): value is ChatMessageType {
   if (typeof value !== "object" || value === null) return false;
@@ -104,13 +107,15 @@ export default function App() {
 
   const [conversations, setConversations] = useState<Conversation[]>(loadConversations);
   const [activeId, setActiveId] = useState<string | null>(() => readStorage(activeConversationStorageKey));
-  const [activeView, setActiveView] = useState<"chat" | "translator">("chat");
+  const [activeView, setActiveView] = useState<"chat" | "tracking">("chat");
   const [inputValue, setInputValue] = useState("");
   const [pendingConversationId, setPendingConversationId] = useState<string | null>(null);
   const [error, setError] = useState<{ conversationId: string; message: string } | null>(null);
   const [storageWarning, setStorageWarning] = useState("");
   const [darkMode, setDarkMode] = useState(() => readStorage(themeStorageKey) === "dark");
-  const [studentName, setStudentName] = useState("");
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [postAnonymously, setPostAnonymously] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const threadEndRef = useRef<HTMLDivElement>(null);
@@ -122,6 +127,37 @@ export default function App() {
   );
   const messages = activeConversation?.messages ?? [];
   const isPending = pendingConversationId === activeId;
+
+  useEffect(() => {
+    let active = true;
+    try {
+      const stored = window.localStorage.getItem(authStorageKey);
+      if (!stored) {
+        setAuthChecking(false);
+        return;
+      }
+      const parsed = JSON.parse(stored) as AuthSession;
+      if (!parsed?.token || !parsed?.student) throw new Error("Invalid saved session.");
+      void getMe(parsed.token)
+        .then((student) => {
+          if (!active) return;
+          setSession({ token: parsed.token, student });
+        })
+        .catch(() => {
+          if (!active) return;
+          window.localStorage.removeItem(authStorageKey);
+          setSession(null);
+        })
+        .finally(() => {
+          if (active) setAuthChecking(false);
+        });
+    } catch {
+      window.localStorage.removeItem(authStorageKey);
+      setSession(null);
+      setAuthChecking(false);
+    }
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     try {
@@ -188,6 +224,23 @@ export default function App() {
     if (error?.conversationId === id) setError(null);
   }
 
+  function handleAuthenticated(nextSession: AuthSession) {
+    window.localStorage.setItem(authStorageKey, JSON.stringify(nextSession));
+    setSession(nextSession);
+  }
+
+  async function handleSignOut() {
+    await logout(session?.token);
+    window.localStorage.removeItem(authStorageKey);
+    setSession(null);
+    setPostAnonymously(false);
+    setConversations([]);
+    setActiveId(null);
+    setActiveView("chat");
+    setInputValue("");
+    setError(null);
+  }
+
   async function sendMessage(rawMessage = inputValue) {
     const messageText = rawMessage.trim();
     if (!messageText || requestInFlightRef.current) return;
@@ -215,7 +268,12 @@ export default function App() {
     requestInFlightRef.current = true;
 
     try {
-      const result = await sendChatMessage(messageText, studentName.trim());
+      const result = await sendChatMessage(
+        messageText,
+        session?.student.fullName ?? "",
+        session?.token,
+        postAnonymously,
+      );
       const assistantMessage = makeMessage("assistant", result.reply, result.complaint ?? undefined);
       updateConversation(conversation.id, (current) => ({
         ...current,
@@ -238,22 +296,35 @@ export default function App() {
 
   const visibleError = error?.conversationId === activeId ? error.message : null;
 
+  if (authChecking) {
+    return (
+      <main className="auth-screen">
+        <p className="text-sm text-slate-500 dark:text-slate-400">Loading...</p>
+      </main>
+    );
+  }
+  if (!session) {
+    return <AuthPage onAuthenticated={handleAuthenticated} />;
+  }
+
   return (
     <div className="app-shell">
       <Sidebar
         conversations={conversations}
         activeId={activeView === "chat" ? activeId : null}
         activeView={activeView}
+        profile={session.student}
         collapsed={collapsed}
         mobileOpen={mobileOpen}
         darkMode={darkMode}
         onNewChat={createNewChat}
-        onOpenTranslator={() => setActiveView("translator")}
         onSelect={selectConversation}
         onDelete={deleteConversation}
         onToggleCollapsed={() => setCollapsed((value) => !value)}
         onToggleMobile={() => setMobileOpen((value) => !value)}
         onToggleTheme={() => setDarkMode((value) => !value)}
+        onSignOut={() => void handleSignOut()}
+        onOpenTracking={() => setActiveView("tracking")}
       />
 
       <main className="chat-main">
@@ -262,17 +333,18 @@ export default function App() {
             <Menu size={20} />
           </button>
           <span className="font-semibold tracking-tight">
-            {activeView === "translator" ? "English → Marathi" : "Campus Support"}
+            {activeView === "tracking" ? "Track Complaint" : "Campus Support"}
           </span>
           <nav className="flex items-center gap-2 text-sm" aria-label="Main navigation">
-            <a className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" href="/">Student Chat</a>
+            <button type="button" className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" onClick={() => setActiveView("chat")}>Student Chat</button>
+            <button type="button" className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" onClick={() => setActiveView("tracking")}>Track Complaint</button>
             <a className="rounded-lg bg-slate-900 px-3 py-2 font-medium text-white dark:bg-white dark:text-slate-900" href="/admin">Admin</a>
           </nav>
         </header>
 
         <div className="chat-scroll-area">
-          {activeView === "translator" ? (
-            <TranslatorPage />
+          {activeView === "tracking" ? (
+            <TrackComplaintPage session={session} />
           ) : !messages.length ? (
             <section className="welcome-screen">
               <div className="welcome-mark">
@@ -331,16 +403,13 @@ export default function App() {
           <div className="composer-area">
             {!messages.length && visibleError && <p className="error-banner mx-auto mb-3 max-w-3xl" role="alert">{visibleError}</p>}
             {storageWarning && <p className="storage-warning mx-auto mb-2 max-w-3xl" role="status">{storageWarning}</p>}
-            <label className="mx-auto mb-2 flex max-w-3xl items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              Your name (optional)
-              <input
-                className="w-48 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 outline-none focus:border-slate-400 dark:border-slate-700 dark:bg-[#2f2f2f] dark:text-slate-100"
-                maxLength={100}
-                placeholder="Anonymous"
-                value={studentName}
-                onChange={(event) => setStudentName(event.target.value)}
-              />
-            </label>
+            <div className="mx-auto mb-2 flex max-w-3xl flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span>Submitting as {session.student.fullName} ({session.student.prn})</span>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={postAnonymously} onChange={(event) => setPostAnonymously(event.target.checked)} />
+                Submit anonymously
+              </label>
+            </div>
             <ChatComposer
               value={inputValue}
               disabled={Boolean(pendingConversationId)}

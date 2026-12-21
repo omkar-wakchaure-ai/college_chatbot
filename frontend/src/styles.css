@@ -48,11 +48,11 @@ textarea:focus-visible {
   @apply flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-[13px] font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-[#242424] dark:text-slate-100 dark:hover:bg-[#2d2d2d];
 }
 
-.translator-nav {
+.tracking-nav {
   @apply mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700/70 dark:hover:text-white;
 }
 
-.translator-nav-active {
+.tracking-nav-active {
   @apply bg-slate-200/70 text-slate-900 dark:bg-slate-700/80 dark:text-white;
 }
 
@@ -403,4 +403,256 @@ textarea:focus-visible {
 
 .dark .custom-scrollbar {
   scrollbar-color: #475569 transparent;
+}
+
+.admin-table-glow {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 1px rgba(96, 165, 250, 0.08),
+    0 14px 40px -20px rgba(37, 99, 235, 0.65),
+    0 0 28px -16px rgba(99, 102, 241, 0.9);
+}
+
+.dark .admin-table-glow {
+  border-color: rgba(71, 85, 105, 0.8);
+  box-shadow:
+    0 0 0 1px rgba(129, 140, 248, 0.12),
+    0 14px 40px -20px rgba(96, 165, 250, 0.75),
+    0 0 32px -16px rgba(129, 140, 248, 0.95);
+}
+
+.auth-screen {
+  @apply relative grid min-h-full place-items-center px-4 py-8 text-slate-900 dark:text-slate-100;
+  background:
+    linear-gradient(rgba(248, 250, 252, 0.62), rgba(248, 250, 252, 0.62)),
+    url("/sanjivani-university.jpg") center / cover no-repeat;
+}
+
+.dark .auth-screen {
+  background:
+    linear-gradient(rgba(23, 23, 23, 0.72), rgba(23, 23, 23, 0.72)),
+    url("/sanjivani-university.jpg") center / cover no-repeat;
+}
+
+.auth-card {
+  @apply relative z-10 w-full max-w-md rounded-3xl border border-white/80 bg-white/95 p-5 shadow-[0_24px_70px_-18px_rgba(30,64,175,0.55)] backdrop-blur-md sm:p-7 dark:border-slate-600/80 dark:bg-[#242424]/95;
+}
+
+.auth-brand {
+  @apply mb-5 flex items-center gap-3;
+}
+
+.auth-brand-mark {
+  @apply grid h-10 w-10 place-items-center rounded-xl bg-slate-900 text-sm font-bold text-white dark:bg-white dark:text-slate-900;
+}
+
+.auth-brand p {
+  @apply font-semibold tracking-tight;
+}
+
+.auth-brand span {
+  @apply text-xs text-slate-400;
+}
+
+.auth-tabs {
+  @apply grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800;
+}
+
+.auth-tabs button {
+  @apply flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-medium text-slate-500 sm:text-sm;
+}
+
+.auth-tabs .auth-tab-active {
+  @apply bg-white text-slate-900 shadow-sm dark:bg-[#303030] dark:text-white;
+}
+
+.auth-form {
+  @apply mt-5 space-y-4;
+}
+
+.auth-form label {
+  @apply block text-sm font-medium text-slate-700 dark:text-slate-200;
+}
+
+.auth-form label > input,
+.password-field input {
+  @apply mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal outline-none focus:border-slate-400 dark:border-slate-700 dark:bg-[#2f2f2f] dark:text-white;
+}
+
+.password-field {
+  @apply relative block;
+}
+
+.password-field button {
+  @apply absolute right-2 top-[18px] grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700;
+}
+
+.auth-form .auth-checkbox {
+  @apply flex items-center gap-2 text-sm font-normal text-slate-600 dark:text-slate-300;
+}
+
+.auth-helper {
+  @apply text-xs leading-5 text-slate-500 dark:text-slate-400;
+}
+
+.auth-error,
+.tracking-error {
+  @apply rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200;
+}
+
+.auth-submit {
+  @apply h-11 w-full rounded-xl bg-slate-900 text-sm font-semibold text-white disabled:opacity-60 dark:bg-white dark:text-slate-900;
+}
+
+.auth-admin-row {
+  @apply mt-5 flex items-center justify-center gap-2 border-t border-slate-100 pt-4 text-xs text-slate-400 dark:border-slate-800;
+}
+
+.auth-admin-row a {
+  @apply font-semibold text-slate-700 hover:underline dark:text-slate-200;
+}
+
+.sidebar-signout {
+  @apply flex h-8 items-center gap-1 rounded-lg px-2 text-xs text-slate-500 hover:bg-slate-200 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white;
+}
+
+.tracking-page {
+  @apply mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12;
+}
+
+.tracking-heading h1 {
+  @apply mt-2 text-3xl font-semibold tracking-tight;
+}
+
+.tracking-search {
+  @apply mt-7 flex min-h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-700 dark:bg-[#272727];
+}
+
+.tracking-search svg {
+  @apply ml-2 shrink-0 text-slate-400;
+}
+
+.tracking-search input {
+  @apply min-w-0 flex-1 border-0 bg-transparent px-1 text-sm outline-none focus:ring-0;
+}
+
+.tracking-search button {
+  @apply h-9 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-slate-900;
+}
+
+.tracking-error {
+  @apply mt-4;
+}
+
+.tracking-result {
+  @apply mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-[#272727];
+}
+
+.tracking-result-top {
+  @apply flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between;
+}
+
+.tracking-result-top > div:first-child span {
+  @apply block text-xs text-slate-400;
+}
+
+.tracking-result-top strong {
+  @apply mt-1 block text-lg;
+}
+
+.tracking-badges {
+  @apply flex flex-wrap gap-2;
+}
+
+.tracking-badges > span,
+.tracking-status {
+  @apply rounded-full px-2.5 py-1 text-xs font-semibold;
+}
+
+.tracking-department {
+  @apply bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200;
+}
+
+.tracking-status {
+  @apply bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200;
+}
+
+.tracking-urgent { @apply bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-200; }
+.tracking-high { @apply bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-200; }
+.tracking-medium { @apply bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-200; }
+.tracking-low { @apply bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200; }
+
+.tracking-summary {
+  @apply mt-4 font-medium;
+}
+
+.tracking-meta {
+  @apply mt-2 flex flex-wrap gap-2 text-xs text-slate-400;
+}
+
+.status-stepper {
+  @apply mt-6 grid grid-cols-3;
+}
+
+.status-stepper > div {
+  @apply relative flex flex-col items-center text-center;
+}
+
+.status-stepper > div:not(:last-child)::after {
+  content: "";
+  @apply absolute left-[calc(50%+14px)] right-[calc(-50%+14px)] top-3 h-0.5 bg-slate-200 dark:bg-slate-700;
+}
+
+.status-stepper .step-active:not(:last-child)::after {
+  @apply bg-indigo-500;
+}
+
+.step-dot {
+  @apply z-10 grid h-6 w-6 place-items-center rounded-full border-2 border-slate-200 bg-white text-[10px] text-white dark:border-slate-700 dark:bg-[#272727];
+}
+
+.step-active .step-dot {
+  @apply border-indigo-500 bg-indigo-500;
+}
+
+.step-label {
+  @apply mt-2 text-[11px] text-slate-400;
+}
+
+.step-active .step-label {
+  @apply font-semibold text-indigo-600 dark:text-indigo-300;
+}
+
+.my-complaints {
+  @apply mt-8;
+}
+
+.my-complaints h2 {
+  @apply text-lg font-semibold;
+}
+
+.tracking-empty {
+  @apply mt-3 rounded-xl border border-slate-200 px-4 py-6 text-center text-sm text-slate-400 dark:border-slate-700;
+}
+
+.my-complaint-list {
+  @apply mt-3 space-y-2;
+}
+
+.my-complaint-list button {
+  @apply flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left hover:bg-slate-50 dark:border-slate-700 dark:bg-[#272727] dark:hover:bg-[#303030];
+}
+
+.my-complaint-list button > span:first-child {
+  @apply min-w-0;
+}
+
+.my-complaint-list strong,
+.my-complaint-list small {
+  @apply block;
+}
+
+.my-complaint-list small {
+  @apply mt-1 truncate text-xs text-slate-400;
 }

@@ -73,7 +73,6 @@ test("classifies and stores a complaint, while general questions do not create t
       summary: "Water outage in Hostel B",
       reply: "I’m sorry about the disruption. I routed this to Water Supply.",
     }),
-    async () => "शुभ सकाळ.",
     repository,
   );
 
@@ -104,6 +103,27 @@ test("classifies and stores a complaint, while general questions do not create t
   }, app);
 });
 
+test("requires a Gemini API key for the default chat handler", async () => {
+  const previousGeminiKey = process.env.GEMINI_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+
+  try {
+    await withServer(async (baseUrl) => {
+      const chatResponse = await fetch(`${baseUrl}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Hello" }),
+      });
+      assert.equal(chatResponse.status, 503);
+      assert.match((await chatResponse.json() as { error: string }).error, /GEMINI_API_KEY/);
+
+    });
+  } finally {
+    if (previousGeminiKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousGeminiKey;
+  }
+});
+
 test("protects admin routes and supports status and department updates", async () => {
   const previousPassword = process.env.ADMIN_PASSWORD;
   process.env.ADMIN_PASSWORD = "test-password";
@@ -114,7 +134,7 @@ test("protects admin routes and supports status and department updates", async (
     location: "Not Specified",
     summary: "Not a complaint",
     reply: "How can I help?",
-  }), async () => "", createRepository());
+  }), createRepository());
 
   try {
     await withServer(async (baseUrl) => {
@@ -146,40 +166,3 @@ test("protects admin routes and supports status and department updates", async (
   }
 });
 
-test("validates and translates text through the translation route", async () => {
-  const receivedTexts: string[] = [];
-  const app = createApp(
-    async () => ({
-      is_complaint: false,
-      department: "General / Other",
-      priority: "Low",
-      location: "Not Specified",
-      summary: "General question",
-      reply: "How can I help?",
-    }),
-    async (text) => {
-      receivedTexts.push(text);
-      return "शुभ सकाळ.";
-    },
-    createRepository(),
-  );
-
-  await withServer(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/api/translate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: "Good morning." }),
-    });
-    assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { translation: "शुभ सकाळ." });
-    assert.deepEqual(receivedTexts, ["Good morning."]);
-
-    const invalidResponse = await fetch(`${baseUrl}/api/translate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: "   " }),
-    });
-    assert.equal(invalidResponse.status, 400);
-    assert.deepEqual(receivedTexts, ["Good morning."]);
-  }, app);
-});

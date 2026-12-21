@@ -38,6 +38,28 @@ export interface ChatApiResponse {
   complaint: Complaint | null;
 }
 
+export interface StudentProfile {
+  prn: string;
+  fullName: string;
+  department: string | null;
+}
+
+export interface AuthSession {
+  token: string;
+  student: StudentProfile;
+}
+
+export interface TrackingComplaint {
+  ticket_id: string;
+  summary: string;
+  department: string;
+  priority: ComplaintPriority;
+  location: string;
+  status: ComplaintStatus;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface AdminStats {
   total: number;
   pending: number;

@@ -182,7 +182,7 @@ export function AdminDashboard() {
             </div>
           </div>
 
-          <div className="mt-5 overflow-x-auto">
+          <div className="admin-table-glow mt-5 overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400 dark:border-slate-700">
                 <tr>
