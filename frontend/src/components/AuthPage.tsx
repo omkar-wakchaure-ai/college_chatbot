@@ -13,7 +13,6 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   const [prn, setPrn] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [usePrnPassword, setUsePrnPassword] = useState(true);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -21,7 +20,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (mode === "register" && !usePrnPassword && password !== confirmPassword) {
+    if (mode === "register" && password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
@@ -32,7 +31,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
         : await register({
             fullName,
             prn,
-            password: usePrnPassword ? undefined : password,
+          password,
           });
       onAuthenticated(session);
     } catch (requestError) {
@@ -67,28 +66,21 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             </>
           )}
           <label>PRN Number<input required maxLength={40} value={prn} onChange={(event) => setPrn(event.target.value.toUpperCase())} placeholder="Example: CMP2026001" /></label>
-          {mode === "login" || !usePrnPassword ? (
-            <label>Password
+          <label>Password
+            <span className="password-field">
+              <input required minLength={mode === "register" ? 6 : 1} type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+            </span>
+          </label>
+          {mode === "register" && (
+            <label>Confirm Password
               <span className="password-field">
-                <input required minLength={mode === "register" ? 6 : 1} type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+                <input required minLength={6} type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" />
                 <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
               </span>
             </label>
-          ) : null}
-          {mode === "register" && (
-            <>
-              <label className="auth-checkbox"><input type="checkbox" checked={usePrnPassword} onChange={(event) => setUsePrnPassword(event.target.checked)} />Use PRN number as my initial password</label>
-              {!usePrnPassword && (
-                <label>Confirm Password
-                  <span className="password-field">
-                    <input required minLength={6} type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" />
-                    <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
-                  </span>
-                </label>
-              )}
-            </>
           )}
-          {mode === "login" && <p className="auth-helper">First-time student? Use your PRN number as your password, or register below.</p>}
+          {mode === "login" && <p className="auth-helper">First-time student? Register below to create your account.</p>}
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? "Please wait..." : mode === "login" ? "Sign In" : "Create Student Account"}</button>
         </form>

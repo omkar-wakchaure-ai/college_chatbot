@@ -7,4 +7,4 @@ const response = await client.interactions.create({
   input: "give the capital of maharashtra",
 });
 
-console.log(response.output_text);
+console.log(response.outputtext);

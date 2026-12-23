@@ -488,10 +488,6 @@ textarea:focus-visible {
   @apply absolute right-2 top-[18px] grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700;
 }
 
-.auth-form .auth-checkbox {
-  @apply flex items-center gap-2 text-sm font-normal text-slate-600 dark:text-slate-300;
-}
-
 .auth-helper {
   @apply text-xs leading-5 text-slate-500 dark:text-slate-400;
 }
